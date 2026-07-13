@@ -181,12 +181,13 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 //
 // Expands to the name of the typedef for the type parameters of the
 // given test suite.
-#define GTEST_TYPE_PARAMS_(TestSuiteName) gtest_type_params_##TestSuiteName##_
+#define GTEST_TYPE_PARAMS_(TestSuiteName) \
+  GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(gtest_type_params_, TestSuiteName), _)
 
 // Expands to the name of the typedef for the NameGenerator, responsible for
 // creating the suffixes of the name.
 #define GTEST_NAME_GENERATOR_(TestSuiteName) \
-  gtest_type_params_##TestSuiteName##_NameGenerator
+  GTEST_CONCAT_TOKEN_(GTEST_TYPE_PARAMS_(TestSuiteName), NameGenerator)
 
 #define TYPED_TEST_SUITE(CaseName, Types, ...)                          \
   typedef ::testing::internal::GenerateTypeList<Types>::type            \
@@ -205,7 +206,9 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
     typedef gtest_TypeParam_ TypeParam;                                       \
     void TestBody() override;                                                 \
   };                                                                          \
-  [[maybe_unused]] static bool gtest_##CaseName##_##TestName##_registered_ =  \
+  [[maybe_unused]] static bool GTEST_CONCAT_TOKEN_(                           \
+      GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(            \
+          gtest_, CaseName), _), TestName), _registered_) =                   \
       ::testing::internal::TypeParameterizedTest<                             \
           CaseName,                                                           \
           ::testing::internal::TemplateSel<GTEST_TEST_CLASS_NAME_(CaseName,   \
@@ -237,21 +240,24 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 // Expands to the namespace name that the type-parameterized tests for
 // the given type-parameterized test suite are defined in.  The exact
 // name of the namespace is subject to change without notice.
-#define GTEST_SUITE_NAMESPACE_(TestSuiteName) gtest_suite_##TestSuiteName##_
+#define GTEST_SUITE_NAMESPACE_(TestSuiteName) \
+  GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(gtest_suite_, TestSuiteName), _)
 
 // INTERNAL IMPLEMENTATION - DO NOT USE IN USER CODE.
 //
 // Expands to the name of the variable used to remember the names of
 // the defined tests in the given test suite.
-#define GTEST_TYPED_TEST_SUITE_P_STATE_(TestSuiteName) \
-  gtest_typed_test_suite_p_state_##TestSuiteName##_
+#define GTEST_TYPED_TEST_SUITE_P_STATE_(TestSuiteName)   \
+  GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(               \
+    gtest_typed_test_suite_p_state_, TestSuiteName), _)
 
 // INTERNAL IMPLEMENTATION - DO NOT USE IN USER CODE DIRECTLY.
 //
 // Expands to the name of the variable used to remember the names of
 // the registered tests in the given test suite.
-#define GTEST_REGISTERED_TEST_NAMES_(TestSuiteName) \
-  gtest_registered_test_names_##TestSuiteName##_
+#define GTEST_REGISTERED_TEST_NAMES_(TestSuiteName)   \
+  GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(            \
+    gtest_registered_test_names_, TestSuiteName), _)
 
 // The variables defined in the type-parameterized test macros are
 // static as typically these macros are used in a .h file that can be
@@ -276,7 +282,8 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
     typedef gtest_TypeParam_ TypeParam;                       \
     void TestBody() override;                                 \
   };                                                          \
-  [[maybe_unused]] static bool gtest_##TestName##_defined_ =  \
+  [[maybe_unused]] static bool GTEST_CONCAT_TOKEN_(           \
+      GTEST_CONCAT_TOKEN_(gtest_, TestName), _defined_) =     \
       GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).AddTestName( \
           __FILE__, __LINE__, GTEST_STRINGIFY_(SuiteName),    \
           GTEST_STRINGIFY_(TestName));                        \
@@ -285,7 +292,7 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
   void GTEST_SUITE_NAMESPACE_(                                \
       SuiteName)::TestName<gtest_TypeParam_>::TestBody()
 
-// Note: this won't work correctly if the trailing arguments are macros.
+// Note: updated to correctly stringify __VA_ARGS__ with macro expansion
 #define REGISTER_TYPED_TEST_SUITE_P(SuiteName, ...)                         \
   namespace GTEST_SUITE_NAMESPACE_(SuiteName) {                             \
   typedef ::testing::internal::Templates<__VA_ARGS__> gtest_AllTests_;      \
@@ -293,7 +300,8 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
   [[maybe_unused]] static const char* const GTEST_REGISTERED_TEST_NAMES_(   \
       SuiteName) =                                                          \
       GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).VerifyRegisteredTestNames( \
-          GTEST_STRINGIFY_(SuiteName), __FILE__, __LINE__, #__VA_ARGS__)
+          GTEST_STRINGIFY_(SuiteName), __FILE__, __LINE__,                  \
+          GTEST_VSTRINGIFY_(__VA_ARGS__))
 
 // Legacy API is deprecated but still available
 #ifndef GTEST_REMOVE_LEGACY_TEST_CASEAPI_
@@ -306,7 +314,8 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
 #define INSTANTIATE_TYPED_TEST_SUITE_P(Prefix, SuiteName, Types, ...)     \
   static_assert(sizeof(GTEST_STRINGIFY_(Prefix)) > 1,                     \
                 "test-suit-prefix must not be empty");                    \
-  [[maybe_unused]] static bool gtest_##Prefix##_##SuiteName =             \
+  [[maybe_unused]] static bool GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(   \
+      GTEST_CONCAT_TOKEN_(gtest_, Prefix), _), SuiteName) =               \
       ::testing::internal::TypeParameterizedTestSuite<                    \
           SuiteName, GTEST_SUITE_NAMESPACE_(SuiteName)::gtest_AllTests_,  \
           ::testing::internal::GenerateTypeList<Types>::type>::           \
