@@ -572,6 +572,10 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #define GTEST_HAS_STD_WSTRING GTEST_HAS_STD_WSTRING_DEFAULT
 #endif
 
+#if GTEST_OS_ZEPHYR
+#define GTEST_HAS_FILE_SYSTEM 0
+#endif
+
 #ifndef GTEST_HAS_FILE_SYSTEM
 // Most platforms support a file system.
 #define GTEST_HAS_FILE_SYSTEM 1
