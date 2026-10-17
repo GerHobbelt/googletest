@@ -34,6 +34,7 @@
 #include "gtest/gtest.h"
 
 #include <iterator>
+#include <limits>
 
 // Verifies that the command line flag variables can be accessed in
 // code once "gtest.h" has been #included.
@@ -527,9 +528,11 @@ class FormatEpochTimeInMillisAsIso8601Test : public Test {
     const std::string env_var =
         std::string("TZ=") + (time_zone ? time_zone : "");
     _putenv(env_var.c_str());
-    GTEST_DISABLE_MSC_WARNINGS_PUSH_(4996 /* deprecated function */)
+#if defined(GTEST_OS_WINDOWS)
+    _tzset();
+#else
     tzset();
-    GTEST_DISABLE_MSC_WARNINGS_POP_()
+#endif
 #else
 #if GTEST_OS_LINUX_ANDROID && __ANDROID_API__ < 21
     // Work around KitKat bug in tzset by setting "UTC" before setting "UTC+00".
@@ -4076,7 +4079,7 @@ enum {
   // On Linux, kCaseB and kCaseA have the same value when truncated to
   // int size.  We want to test whether this will confuse the
   // assertions.
-  kCaseB = testing::internal::kMaxBiggestInt,
+  kCaseB = (std::numeric_limits<intmax_t>::max)(),
 
 #else
 
