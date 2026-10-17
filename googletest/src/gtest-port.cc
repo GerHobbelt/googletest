@@ -309,7 +309,7 @@ bool AutoHandle::IsCloseable() const {
   return handle_ != nullptr && handle_ != INVALID_HANDLE_VALUE;
 }
 
-#if !GTEST_HAS_NOTIFICATION_ && defined(GTEST_OS_WINDOWS_MINGW)
+#if !GTEST_HAS_NOTIFICATION_ && GTEST_OS_WINDOWS_MINGW
 Notification::Notification() {
   // Create a manual-reset event object.
   event_ = ::CreateEvent(nullptr, TRUE, FALSE, nullptr);
@@ -323,7 +323,7 @@ void Notification::Notify() { GTEST_CHECK_(::SetEvent(event_)); }
 void Notification::WaitForNotification() {
   GTEST_CHECK_(::WaitForSingleObject(event_, INFINITE) == WAIT_OBJECT_0);
 }
-#endif  // !GTEST_HAS_NOTIFICATION_ && defined(GTEST_OS_WINDOWS_MINGW)
+#endif  // !GTEST_HAS_NOTIFICATION_ && GTEST_OS_WINDOWS_MINGW
 
 Mutex::Mutex()
     : owner_thread_id_(0),

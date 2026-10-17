@@ -532,7 +532,7 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
 #endif
 #endif  // GTEST_HAS_STD_WSTRING
 
-#ifdef GTEST_OS_ZEPHYR
+#if GTEST_OS_ZEPHYR
 #define GTEST_HAS_FILE_SYSTEM 0
 #endif
 
@@ -1331,7 +1331,7 @@ class GTEST_API_ [[nodiscard]] AutoHandle {
 // This class is only for testing Google Test's own constructs. Do not
 // use it in user tests, either directly or indirectly.
 // TODO(b/203539622): Replace unconditionally with absl::Notification.
-#ifdef GTEST_OS_WINDOWS_MINGW
+#if GTEST_OS_WINDOWS_MINGW
 // GCC version < 13 with the win32 thread model does not provide std::mutex and
 // std::condition_variable in the <mutex> and <condition_variable> headers. So
 // we implement the Notification class using a Windows manual-reset event. See
@@ -2144,7 +2144,7 @@ inline int RmDir(const char* dir) { return rmdir(dir); }
 inline bool IsDir(const StatStruct& st) { return S_ISDIR(st.st_mode); }
 #endif
 
-#elif defined(GTEST_OS_ZEPHYR)
+#elif GTEST_OS_ZEPHYR
 static inline int FileNo(FILE* file) {
   if (file == stdin)
     return 1;
