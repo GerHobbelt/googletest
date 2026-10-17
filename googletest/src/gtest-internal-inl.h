@@ -1163,13 +1163,13 @@ class GTEST_API_ StreamingListener : public EmptyTestEventListener {
           << "Send() can be called only when there is a connection.";
 
 #if GTEST_OS_WINDOWS
-      const auto len = static_cast<int>(message.length());
+      const int len = static_cast<int>(message.length());
       if (send(sockfd_, message.c_str(), len, 0) != len) {
         GTEST_LOG_(WARNING) << "stream_result_to: failed to stream to "
                             << host_name_ << ":" << port_num_;
       }
 #else
-      const auto len = static_cast<size_t>(message.length());
+      const size_t len = message.length();
       if (write(sockfd_, message.c_str(), len) != static_cast<ssize_t>(len)) {
         GTEST_LOG_(WARNING) << "stream_result_to: failed to stream to "
                             << host_name_ << ":" << port_num_;
