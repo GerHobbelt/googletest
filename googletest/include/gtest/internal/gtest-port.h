@@ -619,7 +619,8 @@ typedef struct _RTL_CRITICAL_SECTION GTEST_CRITICAL_SECTION;
      GTEST_OS_DRAGONFLY || GTEST_OS_GNU_KFREEBSD || \
      GTEST_OS_OPENBSD || GTEST_OS_HAIKU ||          \
      GTEST_OS_GNU_HURD || GTEST_OS_SOLARIS ||       \
-     GTEST_OS_AIX || GTEST_OS_ZOS)
+     GTEST_OS_AIX || GTEST_OS_ZOS ||                \
+     (GTEST_OS_EMSCRIPTEN && defined(__EMSCRIPTEN_PTHREADS__)))
 #define GTEST_HAS_PTHREAD 1
 #else
 #define GTEST_HAS_PTHREAD 0
@@ -2512,10 +2513,7 @@ using StringView = ::std::string_view;
 #endif  // GTEST_INTERNAL_HAS_STRING_VIEW
 #endif  // GTEST_HAS_ABSL
 
-#if (defined(__cpp_lib_three_way_comparison) || \
-     (GTEST_INTERNAL_HAS_INCLUDE(<compare>) &&  \
-      GTEST_INTERNAL_CPLUSPLUS_LANG >= 201907L && \
-      !defined(GTEST_OS_LINUX_ANDROID)))
+#if defined(__cpp_lib_three_way_comparison)
 #define GTEST_INTERNAL_HAS_COMPARE_LIB 1
 #else
 #define GTEST_INTERNAL_HAS_COMPARE_LIB 0
