@@ -2373,22 +2373,22 @@ TEST(WhenStaticCastToTest, VoidPointer) {
 
 TEST(WhenStaticCastToTest, Inheritance) {
   Derived derived;
-  EXPECT_THAT(derived, WhenStaticCastTo<const Base&>(_));
-  EXPECT_THAT(&derived, WhenStaticCastTo<Base*>(_));
-  EXPECT_THAT(derived, WhenStaticCastTo<const Derived&>(_));
-  EXPECT_THAT(&derived, WhenStaticCastTo<Derived*>(_));
+  EXPECT_THAT(derived, WhenStaticCastTo<const Base&>(_anything_));
+  EXPECT_THAT(&derived, WhenStaticCastTo<Base*>(_anything_));
+  EXPECT_THAT(derived, WhenStaticCastTo<const Derived&>(_anything_));
+  EXPECT_THAT(&derived, WhenStaticCastTo<Derived*>(_anything_));
   // These will not compile because direct sidecasts are invalid
-  EXPECT_THAT(derived, WhenStaticCastTo<const OtherDerived&>(_));
-  EXPECT_THAT(&derived, WhenStaticCastTo<OtherDerived*>(_));
+  EXPECT_THAT(derived, WhenStaticCastTo<const OtherDerived&>(_anything_));
+  EXPECT_THAT(&derived, WhenStaticCastTo<OtherDerived*>(_anything_));
 
   Base& as_base_ref = derived;
-  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const Base&>(_));
-  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<Base*>(_));
-  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const Derived&>(_));
-  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<Derived*>(_));
+  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const Base&>(_anything_));
+  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<Base*>(_anything_));
+  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const Derived&>(_anything_));
+  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<Derived*>(_anything_));
   // These will compile and match, but are not safe
-  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const OtherDerived&>(_));
-  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<OtherDerived*>(_));
+  EXPECT_THAT(as_base_ref, WhenStaticCastTo<const OtherDerived&>(_anything_));
+  EXPECT_THAT(&as_base_ref, WhenStaticCastTo<OtherDerived*>(_anything_));
 }
 
 TEST(WhenStaticCastToTest, Punning) {
