@@ -94,6 +94,10 @@
 #define GTEST_STRINGIFY_HELPER_(name, ...) #name
 #define GTEST_STRINGIFY_(...) GTEST_STRINGIFY_HELPER_(__VA_ARGS__, )
 
+// Stringifies all variadic arguments.
+#define GTEST_VSTRINGIFY_IMPL_(...) #__VA_ARGS__
+#define GTEST_VSTRINGIFY_(...) GTEST_VSTRINGIFY_IMPL_(__VA_ARGS__)
+
 namespace proto2 {
 class [[nodiscard]] MessageLite;
 
@@ -1541,8 +1545,9 @@ class [[nodiscard]] NeverThrown {
                "  Actual: it does.")
 
 // Expands to the name of the class that implements the given test.
-#define GTEST_TEST_CLASS_NAME_(test_suite_name, test_name) \
-  test_suite_name##_##test_name##_Test
+#define GTEST_TEST_CLASS_NAME_(test_suite_name, test_name)          \
+  GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(      \
+      test_suite_name, _), test_name), _Test)
 
 // Helper macro for defining tests.
 #define GTEST_TEST_(test_suite_name, test_name, test_size, test_tag,           \

@@ -144,6 +144,16 @@ TYPED_TEST_SUITE(TypedTest2, Types<int>);
 // share the same name.
 TYPED_TEST(TypedTest2, A) {}
 
+// Tests that test type names created via macro token concatenation
+// will work correctly with the TYPED_TEST*() macros.
+template <typename T>
+class TypedTest3 : public Test {};
+
+// Verifies that TYPED_TEST_SUITE() and TYPED_TEST() work with
+// macro-expanded token pasting through GTEST_CONCAT_TOKEN_().
+TYPED_TEST_SUITE(GTEST_CONCAT_TOKEN_(Typed, Test3), TwoTypes);
+TYPED_TEST(GTEST_CONCAT_TOKEN_(Typed, Test3), GTEST_CONCAT_TOKEN_(T, est)) {}
+
 // Tests that a typed test case can be defined in a namespace.
 
 namespace library1 {
@@ -383,6 +393,30 @@ INSTANTIATE_TYPED_TEST_SUITE_P(Double, TypedTestP2, Types<double>);
 // (ContainerTest is also instantiated in gtest-typed-test_test.cc.)
 typedef Types<std::vector<double>, std::set<char> > MyContainers;
 INSTANTIATE_TYPED_TEST_SUITE_P(My, ContainerTest, MyContainers);
+
+template <typename T>
+class TypedTestP3 : public Test {};
+
+// Verify that TYPED_TEST_SUITE_P() works with macro-expanded token
+// concatenation using GTEST_CONCAT_TOKEN_().
+TYPED_TEST_SUITE_P(GTEST_CONCAT_TOKEN_(TypedTest, P3));
+
+// Verify that TYPED_TEST_P() works with macro-expanded token
+// concatenation using GTEST_CONCAT_TOKEN_().
+TYPED_TEST_P(GTEST_CONCAT_TOKEN_(TypedTest, P3), GTEST_CONCAT_TOKEN_(T, 1)) {}
+TYPED_TEST_P(GTEST_CONCAT_TOKEN_(TypedTest, P3), GTEST_CONCAT_TOKEN_(T, 2)) {}
+
+// Verify that REGISTER_TYPED_TEST_SUITE_P() similarly works with
+// macro-expanded token concatenation.
+REGISTER_TYPED_TEST_SUITE_P(GTEST_CONCAT_TOKEN_(TypedTest, P3),
+                            GTEST_CONCAT_TOKEN_(T, 1),
+                            GTEST_CONCAT_TOKEN_(T, 2));
+
+// Verify that INSTANTIATE_TYPED_TEST_SUITE_P() similarly works with
+// macro-expanded token concatentation.
+INSTANTIATE_TYPED_TEST_SUITE_P(GTEST_CONCAT_TOKEN_(I, nt),
+                               GTEST_CONCAT_TOKEN_(TypedTest, P3),
+                               GTEST_CONCAT_TOKEN_(T, ypes)<int>);
 
 // Tests that a type-parameterized test case can be defined and
 // instantiated in a namespace.
