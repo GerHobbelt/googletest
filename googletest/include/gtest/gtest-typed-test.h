@@ -285,7 +285,7 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
   TYPED_TEST_SUITE_P
 #endif  // GTEST_REMOVE_LEGACY_TEST_CASEAPI_
 
-#define TYPED_TEST_P(SuiteName, TestName, TestSize, TestTag)                  \
+#define TYPED_TEST_P_(SuiteName, TestName, TestSize, TestTag)                 \
   namespace GTEST_SUITE_NAMESPACE_(SuiteName) {                               \
   template <typename gtest_TypeParam_>                                        \
   class TestName : public SuiteName<gtest_TypeParam_> {                       \
@@ -296,9 +296,10 @@ INSTANTIATE_TYPED_TEST_SUITE_P(My, FooTest, MyTypes);
   };                                                                          \
   static ::testing::internal::TypedTestSuitePState::RegisteredTest            \
       GTEST_CONCAT_TOKEN_(GTEST_CONCAT_TOKEN_(gtest_, TestName), _registered_test_) = {GTEST_STRINGIFY_(TestName),      \
+				::testing::internal::CodeLocation(__FILE__, __LINE__),                             \ 
               GTEST_STRINGIFY_(TestSize),                                     \
               GTEST_STRINGIFY_(TestTag),                                      \
-                                             __FILE__, __LINE__, nullptr};    \
+                                             nullptr};    \
   [[maybe_unused]] static bool GTEST_CONCAT_TOKEN_(           \
       GTEST_CONCAT_TOKEN_(gtest_, TestName), _defined_) =     \
       GTEST_TYPED_TEST_SUITE_P_STATE_(SuiteName).AddTest(                     \

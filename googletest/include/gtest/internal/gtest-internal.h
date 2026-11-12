@@ -616,7 +616,9 @@ class GTEST_API_ [[nodiscard]] TypedTestSuitePState {
       fprintf(stderr,
               "%s Test %s must be defined before "
               "REGISTER_TYPED_TEST_SUITE_P(%s, ...).\n",
-              FormatFileLocation(test->file, test->line).c_str(), test->name,
+          FormatFileLocation(test->codeLocation.file.c_str(), test->codeLocation.line)
+              .c_str(),
+              test->name,
               case_name);
       fflush(stderr);
 	  posix::Abort("AddTestName: test suite hasn't been registered");
@@ -642,7 +644,7 @@ class GTEST_API_ [[nodiscard]] TypedTestSuitePState {
   CodeLocation GetCodeLocation(const std::string& test_name) const {
     const RegisteredTest* test = FindTest(test_name);
     GTEST_CHECK_(test != nullptr);
-    return CodeLocation(test->file, test->line);
+    return test->codeLocation;
   }
 
   const std::string& GetTag(const std::string& test_name) const {
